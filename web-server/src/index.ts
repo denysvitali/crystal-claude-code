@@ -10,9 +10,9 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
 // Import services (ported from main process)
-import { DatabaseService } from './database/database';
+import { databaseService } from './services/database';
 import { addDatabaseStubs } from './database/stubs';
-import { setCrystalDirectory } from './utils/crystalDirectory';
+import { setCrystalDirectory, getCrystalDirectory } from './utils/crystalDirectory';
 
 // Import routes
 import { setupRoutes } from './routes';
@@ -32,20 +32,21 @@ const io = new SocketIOServer(httpServer, {
 const PORT = process.env.PORT || 3001;
 const FRONTEND_PORT = process.env.FRONTEND_PORT || 5173;
 
-// Set up Crystal directory
-setCrystalDirectory(path.join(process.cwd(), '.crystal'));
+// Set up Crystal directory (use environment variable if available)
+const crystalDir = process.env.CRYSTAL_DIR || path.join(process.cwd(), '.crystal');
+setCrystalDirectory(crystalDir);
+console.log(`Using Crystal directory: ${crystalDir}`);
 
 // Initialize services
 const logger = { log: console.log, error: console.error, warn: console.warn };
-const dbService = new DatabaseService(path.join(process.cwd(), '.crystal', 'crystal.db'));
-dbService.initialize();
+databaseService.initialize();
 
 // Add database stubs for missing methods
-addDatabaseStubs(dbService);
+addDatabaseStubs(databaseService);
 
 // For now, use simplified services without complex Electron dependencies  
 export const appServices = {
-  db: dbService,
+  db: databaseService,
   taskQueue: null, // Will implement basic task queue later
   configManager: {
     getConfig: () => ({ anthropicApiKey: process.env.ANTHROPIC_API_KEY }),
