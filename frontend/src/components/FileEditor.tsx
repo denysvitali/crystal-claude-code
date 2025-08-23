@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { flushSync } from 'react-dom';
 import Editor from '@monaco-editor/react';
@@ -144,7 +145,7 @@ function FileTree({ sessionId, onFileSelect, selectedPath }: FileTreeProps) {
     setLoading(true);
     setError(null);
     try {
-      const result = await window.electronAPI.invoke('file:list', {
+      const result = await unifiedAPI.invoke('file:list', {
         sessionId,
         path
       });
@@ -211,7 +212,7 @@ function FileTree({ sessionId, onFileSelect, selectedPath }: FileTreeProps) {
     }
 
     try {
-      const result = await window.electronAPI.invoke('file:delete', {
+      const result = await unifiedAPI.invoke('file:delete', {
         sessionId,
         filePath: file.path
       });
@@ -251,7 +252,7 @@ function FileTree({ sessionId, onFileSelect, selectedPath }: FileTreeProps) {
       const isFolder = showNewItemDialog === 'folder';
       const filePath = isFolder ? `${newItemName}/.gitkeep` : newItemName;
       
-      const result = await window.electronAPI.invoke('file:write', {
+      const result = await unifiedAPI.invoke('file:write', {
         sessionId,
         filePath,
         content: ''
@@ -550,7 +551,7 @@ export function FileEditor({ sessionId }: FileEditorProps) {
     setLoading(true);
     setError(null);
     try {
-      const result = await window.electronAPI.invoke('file:read', {
+      const result = await unifiedAPI.invoke('file:read', {
         sessionId,
         filePath: file.path
       });
@@ -585,7 +586,7 @@ export function FileEditor({ sessionId }: FileEditorProps) {
       if (!selectedFile || selectedFile.isDirectory || fileContent === originalContent) return;
       
       try {
-        const result = await window.electronAPI.invoke('file:write', {
+        const result = await unifiedAPI.invoke('file:write', {
           sessionId,
           filePath: selectedFile.path,
           content: fileContent

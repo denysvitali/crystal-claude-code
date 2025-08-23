@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useSessionStore } from '../stores/sessionStore';
 import { useTheme } from '../contexts/ThemeContext';
@@ -1210,7 +1211,7 @@ export const useSessionView = (
     if (attachedImages && attachedImages.length > 0) {
       try {
         // Save images via IPC
-        const imagePaths = await window.electronAPI.sessions.saveImages(
+        const imagePaths = await unifiedAPI.sessions.saveImages(
           activeSession.id,
           attachedImages.map(img => ({
             name: img.name,
@@ -1257,7 +1258,7 @@ export const useSessionView = (
     if (attachedImages && attachedImages.length > 0) {
       try {
         // Save images via IPC
-        const imagePaths = await window.electronAPI.sessions.saveImages(
+        const imagePaths = await unifiedAPI.sessions.saveImages(
           activeSession.id,
           attachedImages.map(img => ({
             name: img.name,

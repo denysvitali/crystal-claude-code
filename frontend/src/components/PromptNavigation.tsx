@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useEffect, useState } from 'react';
 import { formatDistanceToNow } from '../utils/formatters';
 import { formatDuration, getTimeDifference, isValidTimestamp, parseTimestamp } from '../utils/timestampUtils';
@@ -33,7 +34,7 @@ export function PromptNavigation({ sessionId, onNavigateToPrompt }: PromptNaviga
     
     const fetchSession = async () => {
       try {
-        const response = await window.electronAPI.invoke('sessions:get', sessionId);
+        const response = await unifiedAPI.invoke('sessions:get', sessionId);
         if (response.success && response.session) {
           setActiveSession(response.session);
         }
@@ -45,7 +46,7 @@ export function PromptNavigation({ sessionId, onNavigateToPrompt }: PromptNaviga
     fetchSession();
     
     // Listen for session updates
-    const unsubscribe = window.electronAPI?.events?.onSessionUpdated?.((updatedSession: Session) => {
+    const unsubscribe = unifiedAPI?.events?.onSessionUpdated?.((updatedSession: Session) => {
       if (updatedSession.id === sessionId) {
         setActiveSession(updatedSession);
       }

@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { FileText, Folder } from 'lucide-react';
 
@@ -178,7 +179,7 @@ const FilePathAutocomplete: React.FC<FilePathAutocompleteProps> = ({
     if (!sessionId && !projectId) return;
 
     try {
-      const result = await window.electronAPI?.invoke('file:search', {
+      const result = await unifiedAPI?.invoke('file:search', {
         sessionId,
         projectId: typeof projectId === 'string' ? parseInt(projectId, 10) : projectId,
         pattern,

@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useState, useEffect } from 'react';
 import { useIPCEvents } from './hooks/useIPCEvents';
 import { useNotifications } from './hooks/useNotifications';
@@ -258,7 +259,7 @@ function App() {
 
   useEffect(() => {
     // Set up version update listener
-    if (!window.electronAPI?.events) return;
+    if (!unifiedAPI?.events) return;
     
     const handleVersionUpdate = (versionInfo: any) => {
       console.log('[App] Version update available:', versionInfo);
@@ -272,7 +273,7 @@ function App() {
     };
     
     // Set up the listener using the events API
-    const removeListener = window.electronAPI.events.onVersionUpdateAvailable(handleVersionUpdate);
+    const removeListener = unifiedAPI.events.onVersionUpdateAvailable(handleVersionUpdate);
     
     return () => {
       if (removeListener) {

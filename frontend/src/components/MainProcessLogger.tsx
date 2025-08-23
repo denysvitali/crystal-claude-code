@@ -1,9 +1,10 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useEffect } from 'react';
 
 export function MainProcessLogger() {
   useEffect(() => {
     // Forward main process logs to browser console
-    const unsubscribe = window.electronAPI?.events?.onMainLog?.((level: string, message: string) => {
+    const unsubscribe = unifiedAPI?.events?.onMainLog?.((level: string, message: string) => {
       const prefix = '[Main Process]';
       switch (level) {
         case 'error':

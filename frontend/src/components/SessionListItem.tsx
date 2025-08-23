@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useState, useEffect, memo, useCallback } from 'react';
 import { useSessionStore } from '../stores/sessionStore';
 import { useNavigationStore } from '../stores/navigationStore';
@@ -54,8 +55,8 @@ export const SessionListItem = memo(function SessionListItem({ session, isNested
     // Listen for project updates
     let unsubscribe: (() => void) | undefined;
     
-    if (window.electronAPI?.events?.onProjectUpdated) {
-      unsubscribe = window.electronAPI.events.onProjectUpdated((project) => {
+    if (unifiedAPI?.events?.onProjectUpdated) {
+      unsubscribe = unifiedAPI.events.onProjectUpdated((project) => {
         // Check if this session belongs to the updated project
         if (session.projectId === project.id) {
           // Re-check if the run script exists for this session
@@ -106,7 +107,7 @@ export const SessionListItem = memo(function SessionListItem({ session, isNested
     const fetchGitStatus = async () => {
       try {
         setGitStatusLoading(true);
-        const response = await window.electronAPI.invoke('sessions:get-git-status', session.id);
+        const response = await unifiedAPI.invoke('sessions:get-git-status', session.id);
         if (response.success && response.gitStatus) {
           setGitStatus(response.gitStatus);
         }
@@ -125,8 +126,8 @@ export const SessionListItem = memo(function SessionListItem({ session, isNested
     // Listen for git status updates
     let unsubscribeGitStatus: (() => void) | undefined;
     
-    if (window.electronAPI?.events?.onGitStatusUpdated) {
-      unsubscribeGitStatus = window.electronAPI.events.onGitStatusUpdated((data) => {
+    if (unifiedAPI?.events?.onGitStatusUpdated) {
+      unsubscribeGitStatus = unifiedAPI.events.onGitStatusUpdated((data) => {
         if (data.sessionId === session.id) {
           setGitStatus(data.gitStatus);
           setGitStatusLoading(false);

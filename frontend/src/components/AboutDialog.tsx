@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useEffect, useState } from 'react';
 import { X, ExternalLink, Download, Check, AlertCircle, Loader2 } from 'lucide-react';
 import { UpdateDialog } from './UpdateDialog';
@@ -36,7 +37,7 @@ export function AboutDialog({ isOpen, onClose }: AboutDialogProps) {
 
   const loadCurrentVersion = async () => {
     try {
-      const result = await window.electronAPI.getVersionInfo();
+      const result = await unifiedAPI.getVersionInfo();
       if (result.success) {
         setVersionInfo({
           current: result.data.current,
@@ -59,7 +60,7 @@ export function AboutDialog({ isOpen, onClose }: AboutDialogProps) {
     setError(null);
     
     try {
-      const result = await window.electronAPI.checkForUpdates();
+      const result = await unifiedAPI.checkForUpdates();
       if (result.success) {
         setVersionInfo(result.data);
         // If update is available, automatically show the update dialog

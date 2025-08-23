@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useState, useEffect } from 'react';
 import { ChevronRight, ChevronDown, Folder, FolderOpen, Plus, Settings } from 'lucide-react';
 import { useSessionStore } from '../stores/sessionStore';
@@ -121,10 +122,10 @@ export function ProjectTreeView() {
     };
     
     // Listen for IPC events
-    if (window.electronAPI?.events) {
-      const unsubscribeCreated = window.electronAPI.events.onSessionCreated(handleSessionCreated);
-      const unsubscribeUpdated = window.electronAPI.events.onSessionUpdated(handleSessionUpdated);
-      const unsubscribeDeleted = window.electronAPI.events.onSessionDeleted(handleSessionDeleted);
+    if (unifiedAPI?.events) {
+      const unsubscribeCreated = unifiedAPI.events.onSessionCreated(handleSessionCreated);
+      const unsubscribeUpdated = unifiedAPI.events.onSessionUpdated(handleSessionUpdated);
+      const unsubscribeDeleted = unifiedAPI.events.onSessionDeleted(handleSessionDeleted);
       
       return () => {
         unsubscribeCreated();
@@ -214,7 +215,7 @@ export function ProjectTreeView() {
     if (!hasShownWarning) {
       // Fetch the current branch before showing warning
       try {
-        const response = await window.electronAPI.git.detectBranch(project.path);
+        const response = await unifiedAPI.git.detectBranch(project.path);
         if (response.success && response.data) {
           setDetectedMainBranch(response.data);
         } else {

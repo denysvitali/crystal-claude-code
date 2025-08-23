@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import React, { useState } from 'react';
 import { FileText, RotateCcw, ChevronDown, Settings, GitCommit } from 'lucide-react';
 import type { CommitMode, CommitModeSettings } from '../../../shared/types';
@@ -87,7 +88,7 @@ export const CommitModePill: React.FC<CommitModePillProps> = ({
 
     // Update via IPC
     try {
-      await window.electronAPI.invoke('commit-mode:update-session-settings', sessionId, newSettings);
+      await unifiedAPI.invoke('commit-mode:update-session-settings', sessionId, newSettings);
       
       // Notify parent component
       if (onModeChange) {
@@ -102,7 +103,7 @@ export const CommitModePill: React.FC<CommitModePillProps> = ({
 
   const handleSettingsUpdate = async (mode: CommitMode, settings: CommitModeSettings) => {
     try {
-      await window.electronAPI.invoke('commit-mode:update-session-settings', sessionId, settings);
+      await unifiedAPI.invoke('commit-mode:update-session-settings', sessionId, settings);
       
       if (onModeChange) {
         onModeChange(mode, settings);
@@ -253,7 +254,7 @@ export const AutoCommitSwitch: React.FC<AutoCommitSwitchProps> = ({
 
     // Update via IPC
     try {
-      await window.electronAPI.invoke('commit-mode:update-session-settings', sessionId, newSettings);
+      await unifiedAPI.invoke('commit-mode:update-session-settings', sessionId, newSettings);
       
       // Notify parent component
       if (onModeChange) {

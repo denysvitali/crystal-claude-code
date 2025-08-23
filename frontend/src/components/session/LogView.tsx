@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Search, X, Download, Trash2, ChevronUp, ChevronDown, Filter } from 'lucide-react';
 import { cn } from '../../utils/cn';
@@ -59,7 +60,7 @@ export const LogView: React.FC<LogViewProps> = ({ sessionId, isVisible }) => {
     
     const loadLogs = async () => {
       try {
-        const result = await window.electronAPI.sessions.getLogs(sessionId);
+        const result = await unifiedAPI.sessions.getLogs(sessionId);
         if (result.success && result.data) {
           setLogs(result.data);
           lastLogCount.current = result.data.length;
@@ -76,7 +77,7 @@ export const LogView: React.FC<LogViewProps> = ({ sessionId, isVisible }) => {
   useEffect(() => {
     if (!sessionId) return;
 
-    const unsubscribeLog = window.electronAPI?.events?.onSessionLog?.((data: {
+    const unsubscribeLog = unifiedAPI?.events?.onSessionLog?.((data: {
       sessionId: string;
       entry: LogEntry;
     }) => {
@@ -85,7 +86,7 @@ export const LogView: React.FC<LogViewProps> = ({ sessionId, isVisible }) => {
       }
     });
 
-    const unsubscribeClear = window.electronAPI?.events?.onSessionLogsCleared?.((data: {
+    const unsubscribeClear = unifiedAPI?.events?.onSessionLogsCleared?.((data: {
       sessionId: string;
     }) => {
       if (data.sessionId === sessionId) {
@@ -194,7 +195,7 @@ export const LogView: React.FC<LogViewProps> = ({ sessionId, isVisible }) => {
 
   const handleClearLogs = async () => {
     try {
-      await window.electronAPI.sessions.clearLogs(sessionId);
+      await unifiedAPI.sessions.clearLogs(sessionId);
       setLogs([]);
     } catch (error) {
       console.error('Failed to clear logs:', error);

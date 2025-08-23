@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { ChevronRight, ChevronDown, Folder as FolderIcon, FolderOpen, Plus, Settings, GripVertical, Archive, GitBranch, RefreshCw, Play } from 'lucide-react';
 import { useSessionStore } from '../stores/sessionStore';
@@ -113,7 +114,7 @@ export function DraggableProjectTreeView() {
   const saveUIState = useCallback(
     debounce(async (projectIds: number[], folderIds: string[]) => {
       try {
-        await window.electronAPI?.uiState?.saveExpanded(projectIds, folderIds);
+        await unifiedAPI?.uiState?.saveExpanded(projectIds, folderIds);
       } catch (error) {
         console.error('[DraggableProjectTreeView] Failed to save UI state:', error);
       }
@@ -355,15 +356,15 @@ export function DraggableProjectTreeView() {
     };
 
     // Listen for IPC events
-    if (window.electronAPI?.events) {
-      const unsubscribeCreated = window.electronAPI.events.onSessionCreated(handleSessionCreated);
-      const unsubscribeUpdated = window.electronAPI.events.onSessionUpdated(handleSessionUpdated);
-      const unsubscribeDeleted = window.electronAPI.events.onSessionDeleted(handleSessionDeleted);
-      const unsubscribeFolderCreated = window.electronAPI.events.onFolderCreated(handleFolderCreated);
-      const unsubscribeFolderUpdated = window.electronAPI.events.onFolderUpdated(handleFolderUpdated);
+    if (unifiedAPI?.events) {
+      const unsubscribeCreated = unifiedAPI.events.onSessionCreated(handleSessionCreated);
+      const unsubscribeUpdated = unifiedAPI.events.onSessionUpdated(handleSessionUpdated);
+      const unsubscribeDeleted = unifiedAPI.events.onSessionDeleted(handleSessionDeleted);
+      const unsubscribeFolderCreated = unifiedAPI.events.onFolderCreated(handleFolderCreated);
+      const unsubscribeFolderUpdated = unifiedAPI.events.onFolderUpdated(handleFolderUpdated);
       
       // Listen for project updates
-      const unsubscribeProjectUpdated = window.electronAPI.events.onProjectUpdated((updatedProject: Project) => {
+      const unsubscribeProjectUpdated = unifiedAPI.events.onProjectUpdated((updatedProject: Project) => {
         
         // Update the project in our state
         setProjectsWithSessions(prevProjects => 
@@ -409,7 +410,7 @@ export function DraggableProjectTreeView() {
         // Try to load saved UI state
         let savedState = null;
         try {
-          const stateResponse = await window.electronAPI?.uiState?.getExpanded();
+          const stateResponse = await unifiedAPI?.uiState?.getExpanded();
           if (stateResponse?.success && stateResponse.data) {
             savedState = stateResponse.data;
           }
@@ -492,8 +493,8 @@ export function DraggableProjectTreeView() {
       if (newSet.has(projectId)) {
         newSet.delete(projectId);
         // Cancel git status loading for collapsed project
-        if (window.electronAPI?.git?.cancelStatusForProject) {
-          window.electronAPI.git.cancelStatusForProject(projectId).catch(error => {
+        if (unifiedAPI?.git?.cancelStatusForProject) {
+          unifiedAPI.git.cancelStatusForProject(projectId).catch(error => {
             console.error('[DraggableProjectTreeView] Failed to cancel git status:', error);
           });
         }
@@ -766,7 +767,7 @@ export function DraggableProjectTreeView() {
     
     try {
       // Refresh git status for all sessions in this project
-      const response = await window.electronAPI.invoke('projects:refresh-git-status', project.id);
+      const response = await unifiedAPI.invoke('projects:refresh-git-status', project.id);
       
       if (!response.success) {
         throw new Error(response.error || 'Failed to refresh git status');

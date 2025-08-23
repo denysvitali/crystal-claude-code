@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useEffect, useRef } from 'react';
 import { useSessionStore } from '../stores/sessionStore';
 import { useErrorStore } from '../stores/errorStore';
@@ -69,7 +70,7 @@ export function useIPCEvents() {
   
   useEffect(() => {
     // Check if we're in Electron environment
-    if (!window.electronAPI) {
+    if (!unifiedAPI) {
       console.warn('Electron API not available, events will not work');
       return;
     }
@@ -78,7 +79,7 @@ export function useIPCEvents() {
     const unsubscribeFunctions: (() => void)[] = [];
 
     // Listen for session events
-    const unsubscribeSessionCreated = window.electronAPI.events.onSessionCreated((session: Session) => {
+    const unsubscribeSessionCreated = unifiedAPI.events.onSessionCreated((session: Session) => {
       console.log('[useIPCEvents] Session created:', session.id);
       addSession({...session, output: session.output || [], jsonMessages: session.jsonMessages || []});
       // Set git status as loading for new sessions
@@ -86,7 +87,7 @@ export function useIPCEvents() {
     });
     unsubscribeFunctions.push(unsubscribeSessionCreated);
 
-    const unsubscribeSessionUpdated = window.electronAPI.events.onSessionUpdated((session: Session) => {
+    const unsubscribeSessionUpdated = unifiedAPI.events.onSessionUpdated((session: Session) => {
       console.log('[useIPCEvents] Session updated event received:', {
         id: session.id,
         model: session.model,
@@ -122,7 +123,7 @@ export function useIPCEvents() {
     });
     unsubscribeFunctions.push(unsubscribeSessionUpdated);
 
-    const unsubscribeSessionDeleted = window.electronAPI.events.onSessionDeleted((sessionData: any) => {
+    const unsubscribeSessionDeleted = unifiedAPI.events.onSessionDeleted((sessionData: any) => {
       console.log('[useIPCEvents] Session deleted:', sessionData);
       // The backend sends just { id } for deleted sessions
       const sessionId = sessionData.id || sessionData;
@@ -137,7 +138,7 @@ export function useIPCEvents() {
     });
     unsubscribeFunctions.push(unsubscribeSessionDeleted);
 
-    const unsubscribeSessionsLoaded = window.electronAPI.events.onSessionsLoaded((sessions: Session[]) => {
+    const unsubscribeSessionsLoaded = unifiedAPI.events.onSessionsLoaded((sessions: Session[]) => {
       // Group logging for session loading
       const withStatus = sessions.filter(s => s.gitStatus).length;
       const withoutStatus = sessions.filter(s => !s.gitStatus).length;
@@ -161,7 +162,7 @@ export function useIPCEvents() {
     });
     unsubscribeFunctions.push(unsubscribeSessionsLoaded);
 
-    const unsubscribeSessionOutput = window.electronAPI.events.onSessionOutput((output: SessionOutput) => {
+    const unsubscribeSessionOutput = unifiedAPI.events.onSessionOutput((output: SessionOutput) => {
       console.log(`[useIPCEvents] Received session output for ${output.sessionId}, type: ${output.type}`);
       
       // Don't add output to session store anymore - we'll reload from database
@@ -176,14 +177,14 @@ export function useIPCEvents() {
     });
     unsubscribeFunctions.push(unsubscribeSessionOutput);
 
-    const unsubscribeTerminalOutput = window.electronAPI.events.onTerminalOutput((output: { sessionId: string; type: 'stdout' | 'stderr'; data: string }) => {
+    const unsubscribeTerminalOutput = unifiedAPI.events.onTerminalOutput((output: { sessionId: string; type: 'stdout' | 'stderr'; data: string }) => {
       console.log(`[useIPCEvents] Received terminal output for ${output.sessionId}`);
       // Store terminal output in session store for display
       useSessionStore.getState().addTerminalOutput(output);
     });
     unsubscribeFunctions.push(unsubscribeTerminalOutput);
     
-    const unsubscribeOutputAvailable = window.electronAPI.events.onSessionOutputAvailable((info: { sessionId: string }) => {
+    const unsubscribeOutputAvailable = unifiedAPI.events.onSessionOutputAvailable((info: { sessionId: string }) => {
       console.log(`[useIPCEvents] Output available notification for session ${info.sessionId}`);
       
       // Emit custom event to notify that output is available
@@ -194,7 +195,7 @@ export function useIPCEvents() {
     unsubscribeFunctions.push(unsubscribeOutputAvailable);
     
     // Listen for zombie process detection
-    const unsubscribeZombieProcesses = window.electronAPI.events.onZombieProcessesDetected((data: { sessionId?: string | null; pids?: number[]; message: string }) => {
+    const unsubscribeZombieProcesses = unifiedAPI.events.onZombieProcessesDetected((data: { sessionId?: string | null; pids?: number[]; message: string }) => {
       console.error('[useIPCEvents] Zombie processes detected:', data);
       
       // Show error to user
@@ -217,17 +218,17 @@ export function useIPCEvents() {
     unsubscribeFunctions.push(unsubscribeZombieProcesses);
 
     // Listen for git status updates (throttled)
-    const unsubscribeGitStatusUpdated = window.electronAPI.events.onGitStatusUpdated(throttledGitStatusUpdated);
+    const unsubscribeGitStatusUpdated = unifiedAPI.events.onGitStatusUpdated(throttledGitStatusUpdated);
     unsubscribeFunctions.push(unsubscribeGitStatusUpdated);
 
     // Listen for git status loading events (throttled)
-    const unsubscribeGitStatusLoading = window.electronAPI.events.onGitStatusLoading?.(throttledGitStatusLoading);
+    const unsubscribeGitStatusLoading = unifiedAPI.events.onGitStatusLoading?.(throttledGitStatusLoading);
     if (unsubscribeGitStatusLoading) {
       unsubscribeFunctions.push(unsubscribeGitStatusLoading);
     }
     
     // Listen for batch git status events
-    const unsubscribeGitStatusLoadingBatch = window.electronAPI.events.onGitStatusLoadingBatch?.((sessionIds: string[]) => {
+    const unsubscribeGitStatusLoadingBatch = unifiedAPI.events.onGitStatusLoadingBatch?.((sessionIds: string[]) => {
       const updates = sessionIds.map(sessionId => ({ sessionId, loading: true }));
       useSessionStore.getState().setGitStatusLoadingBatch(updates);
     });
@@ -235,7 +236,7 @@ export function useIPCEvents() {
       unsubscribeFunctions.push(unsubscribeGitStatusLoadingBatch);
     }
     
-    const unsubscribeGitStatusUpdatedBatch = window.electronAPI.events.onGitStatusUpdatedBatch?.((updates: Array<{ sessionId: string; status: GitStatus }>) => {
+    const unsubscribeGitStatusUpdatedBatch = unifiedAPI.events.onGitStatusUpdatedBatch?.((updates: Array<{ sessionId: string; status: GitStatus }>) => {
       console.log(`[useIPCEvents] Git status batch update: ${updates.length} sessions`);
       useSessionStore.getState().updateSessionGitStatusBatch(updates);
     });

@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import React, { useState, useEffect } from 'react';
 import { Modal, ModalBody } from './ui/Modal';
 
@@ -67,8 +68,8 @@ export const DiscordPopup: React.FC<DiscordPopupProps> = ({ isOpen, onClose }) =
 
   const handleJoinDiscord = async () => {
     // Only try to open external link if Electron API is available
-    if (window.electronAPI?.openExternal) {
-      window.electronAPI.openExternal('https://discord.gg/XrVa6q7DPY');
+    if (unifiedAPI?.openExternal) {
+      unifiedAPI.openExternal('https://discord.gg/XrVa6q7DPY');
     } else {
       // Fallback for web/development mode
       window.open('https://discord.gg/XrVa6q7DPY', '_blank');

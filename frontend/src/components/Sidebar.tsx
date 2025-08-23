@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useState, useEffect } from 'react';
 import { Settings } from './Settings';
 import { DraggableProjectTreeView } from './DraggableProjectTreeView';
@@ -26,7 +27,7 @@ export function Sidebar({ onHelpClick, onAboutClick, onPromptHistoryClick, width
     const fetchVersion = async () => {
       try {
         console.log('[Sidebar Debug] Fetching version info...');
-        const result = await window.electronAPI.getVersionInfo();
+        const result = await unifiedAPI.getVersionInfo();
         console.log('[Sidebar Debug] Version info result:', result);
         if (result.success && result.data) {
           console.log('[Sidebar Debug] Version data:', result.data);

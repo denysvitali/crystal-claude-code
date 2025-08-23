@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import React, { useState, useEffect, memo, useCallback, useRef, useMemo } from 'react';
 import DiffViewer, { DiffViewerHandle } from './DiffViewer';
 import ExecutionList from './ExecutionList';
@@ -267,7 +268,7 @@ const CombinedDiffView: React.FC<CombinedDiffViewProps> = memo(({
   const handleCommit = useCallback(async (message: string) => {
     console.log('Committing with message:', message);
     
-    const result = await window.electronAPI.invoke('git:commit', {
+    const result = await unifiedAPI.invoke('git:commit', {
       sessionId,
       message
     });
@@ -292,7 +293,7 @@ const CombinedDiffView: React.FC<CombinedDiffViewProps> = memo(({
     }
 
     try {
-      const result = await window.electronAPI.invoke('git:revert', {
+      const result = await unifiedAPI.invoke('git:revert', {
         sessionId,
         commitHash
       });
@@ -377,7 +378,7 @@ const CombinedDiffView: React.FC<CombinedDiffViewProps> = memo(({
 
   const handleFileDelete = useCallback(async (filePath: string) => {
     try {
-      const result = await window.electronAPI.invoke('file:delete', {
+      const result = await unifiedAPI.invoke('file:delete', {
         sessionId,
         filePath
       });
@@ -429,7 +430,7 @@ const CombinedDiffView: React.FC<CombinedDiffViewProps> = memo(({
     }
 
     try {
-      const result = await window.electronAPI.invoke('git:restore', {
+      const result = await unifiedAPI.invoke('git:restore', {
         sessionId
       });
       

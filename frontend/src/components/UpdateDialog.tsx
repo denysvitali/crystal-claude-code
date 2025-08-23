@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useState, useEffect } from 'react';
 import { Download, AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from './ui/Modal';
@@ -32,8 +33,8 @@ export function UpdateDialog({ isOpen, onClose, versionInfo }: UpdateDialogProps
 
   useEffect(() => {
     // Check if app is packaged (auto-update only works in packaged apps)
-    if (window.electronAPI?.isPackaged) {
-      window.electronAPI.isPackaged().then((packaged) => {
+    if (unifiedAPI?.isPackaged) {
+      unifiedAPI.isPackaged().then((packaged) => {
         console.log('[UpdateDialog] App packaged state:', packaged);
         setIsPackaged(packaged);
       });
@@ -41,41 +42,41 @@ export function UpdateDialog({ isOpen, onClose, versionInfo }: UpdateDialogProps
   }, []);
 
   useEffect(() => {
-    if (!isOpen || !window.electronAPI?.events) return;
+    if (!isOpen || !unifiedAPI?.events) return;
 
     // Set up auto-updater event listeners
     const cleanupFns: Array<() => void> = [];
 
     cleanupFns.push(
-      window.electronAPI.events.onUpdaterCheckingForUpdate(() => {
+      unifiedAPI.events.onUpdaterCheckingForUpdate(() => {
         setUpdateState('checking');
         setError(null);
       })
     );
 
     cleanupFns.push(
-      window.electronAPI.events.onUpdaterUpdateAvailable((info) => {
+      unifiedAPI.events.onUpdaterUpdateAvailable((info) => {
         console.log('Update available:', info);
         setUpdateState('available');
       })
     );
 
     cleanupFns.push(
-      window.electronAPI.events.onUpdaterUpdateNotAvailable((info) => {
+      unifiedAPI.events.onUpdaterUpdateNotAvailable((info) => {
         console.log('No update available:', info);
         setUpdateState('idle');
       })
     );
 
     cleanupFns.push(
-      window.electronAPI.events.onUpdaterDownloadProgress((progress) => {
+      unifiedAPI.events.onUpdaterDownloadProgress((progress) => {
         setUpdateState('downloading');
         setDownloadProgress(progress);
       })
     );
 
     cleanupFns.push(
-      window.electronAPI.events.onUpdaterUpdateDownloaded((info) => {
+      unifiedAPI.events.onUpdaterUpdateDownloaded((info) => {
         console.log('Update downloaded:', info);
         setUpdateState('downloaded');
         setDownloadProgress(null);
@@ -83,7 +84,7 @@ export function UpdateDialog({ isOpen, onClose, versionInfo }: UpdateDialogProps
     );
 
     cleanupFns.push(
-      window.electronAPI.events.onUpdaterError((err) => {
+      unifiedAPI.events.onUpdaterError((err) => {
         console.error('Update error:', err);
         setUpdateState('error');
         setError(err.message || 'An unknown error occurred');
@@ -96,13 +97,13 @@ export function UpdateDialog({ isOpen, onClose, versionInfo }: UpdateDialogProps
   }, [isOpen]);
 
   const handleCheckForUpdates = async () => {
-    if (!window.electronAPI?.updater) {
+    if (!unifiedAPI?.updater) {
       setError('Update functionality not available');
       return;
     }
     try {
       setError(null);
-      await window.electronAPI.updater.checkAndDownload();
+      await unifiedAPI.updater.checkAndDownload();
     } catch (err: any) {
       setError(err.message || 'Failed to check for updates');
       setUpdateState('error');
@@ -110,13 +111,13 @@ export function UpdateDialog({ isOpen, onClose, versionInfo }: UpdateDialogProps
   };
 
   const handleDownloadUpdate = async () => {
-    if (!window.electronAPI?.updater) {
+    if (!unifiedAPI?.updater) {
       setError('Update functionality not available');
       return;
     }
     try {
       setError(null);
-      await window.electronAPI.updater.downloadUpdate();
+      await unifiedAPI.updater.downloadUpdate();
     } catch (err: any) {
       setError(err.message || 'Failed to download update');
       setUpdateState('error');
@@ -124,12 +125,12 @@ export function UpdateDialog({ isOpen, onClose, versionInfo }: UpdateDialogProps
   };
 
   const handleInstallUpdate = async () => {
-    if (!window.electronAPI?.updater) {
+    if (!unifiedAPI?.updater) {
       setError('Update functionality not available');
       return;
     }
     try {
-      await window.electronAPI.updater.installUpdate();
+      await unifiedAPI.updater.installUpdate();
       // App will restart, so no need to handle response
     } catch (err: any) {
       setError(err.message || 'Failed to install update');
@@ -194,7 +195,7 @@ export function UpdateDialog({ isOpen, onClose, versionInfo }: UpdateDialogProps
                   </Button>
                 ) : (
                   <Button
-                    onClick={() => versionInfo.releaseUrl && window.electronAPI.openExternal(versionInfo.releaseUrl)}
+                    onClick={() => versionInfo.releaseUrl && unifiedAPI.openExternal(versionInfo.releaseUrl)}
                     variant="primary"
                   >
                     View Release
@@ -287,7 +288,7 @@ export function UpdateDialog({ isOpen, onClose, versionInfo }: UpdateDialogProps
                         </p>
                       </div>
                       <Button
-                        onClick={() => window.electronAPI.openExternal(versionInfo.releaseUrl!)}
+                        onClick={() => unifiedAPI.openExternal(versionInfo.releaseUrl!)}
                         variant="primary"
                         icon={<Download className="w-4 h-4" />}
                       >
@@ -328,7 +329,7 @@ export function UpdateDialog({ isOpen, onClose, versionInfo }: UpdateDialogProps
                       </div>
                       {versionInfo?.releaseUrl && (
                         <button
-                          onClick={() => window.electronAPI.openExternal(versionInfo.releaseUrl!)}
+                          onClick={() => unifiedAPI.openExternal(versionInfo.releaseUrl!)}
                           className="mt-3 text-sm text-interactive hover:text-interactive-hover underline"
                         >
                           View Release on GitHub
@@ -366,7 +367,7 @@ export function UpdateDialog({ isOpen, onClose, versionInfo }: UpdateDialogProps
           <div className="text-sm text-text-tertiary">
             {versionInfo?.releaseUrl && (
               <button
-                onClick={() => window.electronAPI.openExternal(versionInfo.releaseUrl!)}
+                onClick={() => unifiedAPI.openExternal(versionInfo.releaseUrl!)}
                 className="hover:text-text-secondary underline transition-colors"
               >
                 View on GitHub

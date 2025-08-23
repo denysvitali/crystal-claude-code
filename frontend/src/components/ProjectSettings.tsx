@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useState, useEffect } from 'react';
 import { Save, Trash2, FolderIcon, GitBranch, Settings, Code2, BrainCircuit } from 'lucide-react';
 import { API } from '../utils/api';
@@ -39,7 +40,7 @@ export default function ProjectSettings({ project, isOpen, onClose, onUpdate, on
       setBuildScript(project.build_script || '');
       // Fetch the current branch when dialog opens
       if (project.path) {
-        window.electronAPI.git.detectBranch(project.path).then((result) => {
+        unifiedAPI.git.detectBranch(project.path).then((result) => {
           if (result.success && result.data) {
             setCurrentBranch(result.data);
           }

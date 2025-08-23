@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { DiffEditor, type DiffEditorProps, type MonacoDiffEditor } from '@monaco-editor/react';
 import { AlertCircle, FileText, Check, Loader2, Eye, Code } from 'lucide-react';
@@ -190,7 +191,7 @@ export const MonacoDiffViewer: React.FC<MonacoDiffViewerProps> = ({
         contentPreview: content.substring(0, 100)
       });
       
-      const result = await window.electronAPI.invoke('file:write', {
+      const result = await unifiedAPI.invoke('file:write', {
         sessionId,
         filePath: currentFilePath,
         content

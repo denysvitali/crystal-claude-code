@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useState, useEffect } from 'react';
 import { GitCommit, Shield, Zap, AlertTriangle, Info } from 'lucide-react';
 import type { CommitMode, CommitModeSettings, ProjectCharacteristics } from '../../../shared/types';
@@ -37,7 +38,7 @@ export function CommitModeSettings({
   useEffect(() => {
     if (projectId) {
       setLoadingCharacteristics(true);
-      window.electronAPI.invoke('commit-mode:get-project-characteristics', projectId.toString())
+      unifiedAPI.invoke('commit-mode:get-project-characteristics', projectId.toString())
         .then((chars: ProjectCharacteristics) => {
           setCharacteristics(chars);
           // If no mode is set yet, use the suggested mode
@@ -59,7 +60,7 @@ export function CommitModeSettings({
   // Check for checkpoint mode warnings
   useEffect(() => {
     if (localSettings.mode === 'checkpoint' && projectId) {
-      window.electronAPI.invoke('commit-mode:check-checkpoint-warning', projectId.toString())
+      unifiedAPI.invoke('commit-mode:check-checkpoint-warning', projectId.toString())
         .then((result: { shouldWarn: boolean; reason?: string }) => {
           setShowWarning(result.shouldWarn);
         })

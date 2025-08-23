@@ -1,3 +1,4 @@
+import unifiedAPI from "../services/unifiedApi";
 import { useState, useEffect, useMemo, memo, useCallback, forwardRef, useImperativeHandle, useRef } from 'react';
 import { MonacoDiffViewer } from './MonacoDiffViewer';
 import { FileText, ChevronRight, ChevronDown } from 'lucide-react';
@@ -189,7 +190,7 @@ const DiffViewer = memo(forwardRef<DiffViewerHandle, DiffViewerProps>(({ diff, s
 
             try {
               // Load the full current file content
-              const result = await window.electronAPI.invoke('file:read', {
+              const result = await unifiedAPI.invoke('file:read', {
                 sessionId,
                 filePath: file.path
               });
@@ -212,7 +213,7 @@ const DiffViewer = memo(forwardRef<DiffViewerHandle, DiffViewerProps>(({ diff, s
                 const baseRevision = isAllCommitsSelected ? mainBranch : 'HEAD';
                 
                 try {
-                  const headResult = await window.electronAPI.invoke('file:readAtRevision', {
+                  const headResult = await unifiedAPI.invoke('file:readAtRevision', {
                     sessionId,
                     filePath: file.path,
                     revision: baseRevision
