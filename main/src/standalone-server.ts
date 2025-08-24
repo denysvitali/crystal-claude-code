@@ -263,10 +263,10 @@ app.get('/api/projects-with-sessions', async (req, res) => {
 });
 
 // Start server
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3002;
 server.listen(PORT, () => {
   console.log(`Crystal backend server running on http://localhost:${PORT}`);
-  console.log(`Frontend should run on http://localhost:3001`);
+  console.log(`Frontend (with proxy) should run on http://localhost:3001`);
   console.log('');
   console.log('To start the frontend separately, run:');
   console.log('  pnpm run --filter frontend dev');

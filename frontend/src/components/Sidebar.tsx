@@ -13,9 +13,10 @@ interface SidebarProps {
   onPromptHistoryClick: () => void;
   width: number;
   onResize: (e: React.MouseEvent) => void;
+  onClose?: () => void;
 }
 
-export function Sidebar({ onHelpClick, onAboutClick, onPromptHistoryClick, width, onResize }: SidebarProps) {
+export function Sidebar({ onHelpClick, onAboutClick, onPromptHistoryClick, width, onResize, onClose }: SidebarProps) {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [showStatusGuide, setShowStatusGuide] = useState(false);
   const [version, setVersion] = useState<string>('');
@@ -58,12 +59,12 @@ export function Sidebar({ onHelpClick, onAboutClick, onPromptHistoryClick, width
     <>
       <div 
         data-testid="sidebar" 
-        className="bg-surface-primary text-text-primary h-full flex flex-col pt-4 relative flex-shrink-0 border-r border-border-primary"
-        style={{ width: `${width}px` }}
+        className="bg-surface-primary text-text-primary h-full flex flex-col pt-4 lg:pt-4 relative flex-shrink-0 border-r border-border-primary w-full lg:w-auto"
+        style={{ width: typeof window !== 'undefined' && window.innerWidth >= 1024 ? `${width}px` : '100%' }}
       >
-        {/* Resize handle */}
+        {/* Resize handle - only on desktop */}
         <div
-          className="absolute top-0 right-0 w-1 h-full cursor-col-resize group z-10"
+          className="hidden lg:block absolute top-0 right-0 w-1 h-full cursor-col-resize group z-10"
           onMouseDown={onResize}
         >
           {/* Visual indicator */}
@@ -81,6 +82,20 @@ export function Sidebar({ onHelpClick, onAboutClick, onPromptHistoryClick, width
         </div>
         <div className="p-4 border-b border-border-primary flex items-center justify-between overflow-hidden">
           <div className="flex items-center space-x-2 min-w-0">
+            {/* Close button on mobile */}
+            {onClose && (
+              <IconButton
+                onClick={onClose}
+                aria-label="Close menu"
+                size="md"
+                className="lg:hidden"
+                icon={
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                }
+              />
+            )}
             <img src={crystalLogo} alt="Crystal" className="h-6 w-6 flex-shrink-0" />
             <h1 className="text-xl font-bold truncate">Crystal</h1>
           </div>

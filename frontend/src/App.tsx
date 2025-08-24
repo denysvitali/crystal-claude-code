@@ -1,4 +1,4 @@
-import unifiedAPI from "../services/unifiedApi";
+import unifiedAPI from "./services/unifiedApi";
 import { useState, useEffect } from 'react';
 import { useIPCEvents } from './hooks/useIPCEvents';
 import { useNotifications } from './hooks/useNotifications';
@@ -40,6 +40,7 @@ function App() {
   const [hasCheckedWelcome, setHasCheckedWelcome] = useState(false);
   const [isPromptHistoryOpen, setIsPromptHistoryOpen] = useState(false);
   const [isTokenTestOpen, setIsTokenTestOpen] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const { currentError, clearError } = useErrorStore();
   const { sessions, isLoaded } = useSessionStore();
   const { fetchConfig } = useConfigStore();
@@ -311,23 +312,76 @@ function App() {
     }
   };
 
+  // Debug: Log when component renders
+  console.log('[App] Rendering main App component');
+  
+  // Debug: Log component state
+  console.log('[App] Component state:', {
+    isLoaded,
+    sessionsCount: sessions.length,
+    hasCheckedWelcome,
+    isWelcomeOpen,
+    currentError
+  });
+
   return (
     <ContextMenuProvider>
-      <div className="h-screen flex overflow-hidden bg-bg-primary">
+      <div className="h-screen flex overflow-hidden bg-bg-primary relative">
         <MainProcessLogger />
-        {/* Draggable title bar area */}
+        {/* Mobile menu button - only show when sidebar is closed */}
+        {!isMobileSidebarOpen && (
+          <button
+            onClick={() => setIsMobileSidebarOpen(true)}
+            className="lg:hidden fixed top-2 left-2 z-50 p-2 bg-surface-primary rounded-lg border border-border-primary shadow-lg"
+            aria-label="Open menu"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        )}
+        
+        {/* Draggable title bar area - only on desktop */}
         <div 
-          className="fixed top-0 left-0 right-0 h-8 z-50 flex items-center justify-end pr-4" 
+          className="hidden lg:block fixed top-0 left-0 right-0 h-8 z-50" 
           style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
         >
         </div>
-        <Sidebar 
-          onHelpClick={() => setIsHelpOpen(true)}
-          onAboutClick={() => setIsAboutOpen(true)}
-          onPromptHistoryClick={() => setIsPromptHistoryOpen(true)}
-          width={sidebarWidth}
-          onResize={startResize}
-        />
+        
+        {/* Mobile backdrop */}
+        {isMobileSidebarOpen && (
+          <div 
+            className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-40"
+            onClick={() => setIsMobileSidebarOpen(false)}
+          />
+        )}
+        
+        {/* Sidebar with mobile responsive classes */}
+        <div className={`
+          ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+          lg:translate-x-0 fixed lg:relative inset-y-0 left-0 z-40 lg:z-0
+          transition-transform duration-300 ease-in-out lg:transition-none
+          w-full lg:w-auto
+        `}>
+          <Sidebar 
+            onHelpClick={() => {
+              setIsHelpOpen(true);
+              setIsMobileSidebarOpen(false);
+            }}
+            onAboutClick={() => {
+              setIsAboutOpen(true);
+              setIsMobileSidebarOpen(false);
+            }}
+            onPromptHistoryClick={() => {
+              setIsPromptHistoryOpen(true);
+              setIsMobileSidebarOpen(false);
+            }}
+            width={sidebarWidth}
+            onResize={startResize}
+            onClose={() => setIsMobileSidebarOpen(false)}
+          />
+        </div>
+        
         <SessionView />
         <Help isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
         <Welcome isOpen={isWelcomeOpen} onClose={() => setIsWelcomeOpen(false)} />

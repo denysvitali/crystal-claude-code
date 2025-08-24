@@ -366,9 +366,167 @@ class UnifiedAPI {
   };
 
   // Event handling (unified interface for both IPC and WebSocket events)
+  events = {
+    onSessionCreated: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onSessionCreated(handler);
+      }
+      // For web, return a no-op unsubscribe function
+      this.webApi.on('session:created', handler);
+      return () => this.webApi.off('session:created', handler);
+    },
+    onSessionUpdated: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onSessionUpdated(handler);
+      }
+      this.webApi.on('session:updated', handler);
+      return () => this.webApi.off('session:updated', handler);
+    },
+    onSessionDeleted: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onSessionDeleted(handler);
+      }
+      this.webApi.on('session:deleted', handler);
+      return () => this.webApi.off('session:deleted', handler);
+    },
+    onSessionsLoaded: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onSessionsLoaded(handler);
+      }
+      this.webApi.on('sessions:loaded', handler);
+      return () => this.webApi.off('sessions:loaded', handler);
+    },
+    onSessionOutput: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onSessionOutput(handler);
+      }
+      this.webApi.on('session:output', handler);
+      return () => this.webApi.off('session:output', handler);
+    },
+    onSessionOutputAvailable: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onSessionOutputAvailable(handler);
+      }
+      this.webApi.on('session:output-available', handler);
+      return () => this.webApi.off('session:output-available', handler);
+    },
+    onTerminalOutput: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onTerminalOutput(handler);
+      }
+      this.webApi.on('terminal:output', handler);
+      return () => this.webApi.off('terminal:output', handler);
+    },
+    onZombieProcessesDetected: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onZombieProcessesDetected(handler);
+      }
+      this.webApi.on('zombie:processes', handler);
+      return () => this.webApi.off('zombie:processes', handler);
+    },
+    onGitStatusUpdated: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onGitStatusUpdated(handler);
+      }
+      this.webApi.on('git:status-updated', handler);
+      return () => this.webApi.off('git:status-updated', handler);
+    },
+    onGitStatusLoading: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onGitStatusLoading?.(handler);
+      }
+      this.webApi.on('git:status-loading', handler);
+      return () => this.webApi.off('git:status-loading', handler);
+    },
+    onGitStatusLoadingBatch: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onGitStatusLoadingBatch?.(handler);
+      }
+      this.webApi.on('git:status-loading-batch', handler);
+      return () => this.webApi.off('git:status-loading-batch', handler);
+    },
+    onGitStatusUpdatedBatch: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onGitStatusUpdatedBatch?.(handler);
+      }
+      this.webApi.on('git:status-updated-batch', handler);
+      return () => this.webApi.off('git:status-updated-batch', handler);
+    },
+    onProjectUpdated: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onProjectUpdated?.(handler);
+      }
+      this.webApi.on('project:updated', handler);
+      return () => this.webApi.off('project:updated', handler);
+    },
+    onFolderCreated: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onFolderCreated?.(handler);
+      }
+      this.webApi.on('folder:created', handler);
+      return () => this.webApi.off('folder:created', handler);
+    },
+    onFolderUpdated: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onFolderUpdated?.(handler);
+      }
+      this.webApi.on('folder:updated', handler);
+      return () => this.webApi.off('folder:updated', handler);
+    },
+    onVersionUpdateAvailable: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onVersionUpdateAvailable?.(handler);
+      }
+      this.webApi.on('version:update-available', handler);
+      return () => this.webApi.off('version:update-available', handler);
+    },
+    onUpdaterCheckingForUpdate: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onUpdaterCheckingForUpdate?.(handler);
+      }
+      // No-op for web
+      return () => {};
+    },
+    onUpdaterUpdateAvailable: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onUpdaterUpdateAvailable?.(handler);
+      }
+      // No-op for web
+      return () => {};
+    },
+    onUpdaterUpdateNotAvailable: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onUpdaterUpdateNotAvailable?.(handler);
+      }
+      // No-op for web
+      return () => {};
+    },
+    onUpdaterDownloadProgress: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onUpdaterDownloadProgress?.(handler);
+      }
+      // No-op for web
+      return () => {};
+    },
+    onUpdaterUpdateDownloaded: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onUpdaterUpdateDownloaded?.(handler);
+      }
+      // No-op for web
+      return () => {};
+    },
+    onUpdaterError: (handler: Function) => {
+      if (isElectron() && window.electronAPI?.events) {
+        return window.electronAPI.events.onUpdaterError?.(handler);
+      }
+      // No-op for web
+      return () => {};
+    },
+  };
+
   on(event: string, handler: Function) {
     if (isElectron()) {
-      window.electronAPI.on(event, handler);
+      window.electronAPI?.on?.(event, handler);
     } else {
       this.webApi.on(event, handler);
     }
@@ -376,7 +534,7 @@ class UnifiedAPI {
 
   off(event: string, handler: Function) {
     if (isElectron()) {
-      window.electronAPI.off(event, handler);
+      window.electronAPI?.off?.(event, handler);
     } else {
       this.webApi.off(event, handler);
     }

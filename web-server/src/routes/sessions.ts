@@ -6,23 +6,24 @@ export function setupSessionRoutes(app: Express, services: AppServices) {
   const { sessionManager, db: databaseService } = services;
   
   // Early return if sessionManager not available
-  if (!sessionManager) {
-    app.get('/api/sessions*', (req, res) => {
-      res.status(503).json({ success: false, error: 'Session management not available yet' });
-    });
-    app.post('/api/sessions*', (req, res) => {
-      res.status(503).json({ success: false, error: 'Session management not available yet' });
-    });
-    app.delete('/api/sessions*', (req, res) => {
-      res.status(503).json({ success: false, error: 'Session management not available yet' });
-    });
-    return;
-  }
+  // Commented out to allow partial functionality without sessionManager
+  // if (!sessionManager) {
+  //   app.get('/api/sessions*', (req, res) => {
+  //     res.status(503).json({ success: false, error: 'Session management not available yet' });
+  //   });
+  //   app.post('/api/sessions*', (req, res) => {
+  //     res.status(503).json({ success: false, error: 'Session management not available yet' });
+  //   });
+  //   app.delete('/api/sessions*', (req, res) => {
+  //     res.status(503).json({ success: false, error: 'Session management not available yet' });
+  //   });
+  //   return;
+  // }
 
   // Get all sessions
   app.get('/api/sessions', async (req: Request, res: Response) => {
     try {
-      const sessions = await sessionManager.getAllSessions();
+      const sessions = sessionManager ? await sessionManager.getAllSessions() : [];
       res.json({ success: true, data: sessions });
     } catch (error) {
       console.error('Failed to get sessions:', error);
@@ -30,32 +31,16 @@ export function setupSessionRoutes(app: Express, services: AppServices) {
     }
   });
 
-  // Get specific session
-  app.get('/api/sessions/:id', async (req: Request, res: Response) => {
-    try {
-      const sessionId = req.params.id;
-      console.log('[API] GET /api/sessions/:id called for sessionId:', sessionId);
-      
-      const session = await sessionManager.getSession(sessionId);
-      console.log('[API] Session result:', session ? `Found session ${session.id}` : 'Session not found');
-
-      if (!session) {
-        return res.status(404).json({ success: false, error: 'Session not found' });
-      }
-      res.json({ success: true, data: session });
-    } catch (error) {
-      console.error('Failed to get session:', error);
-      res.status(500).json({ success: false, error: 'Failed to get session' });
-    }
-  });
-
-  // Get all sessions with projects
+  // Get all sessions with projects - MUST BE BEFORE :id ROUTE
   app.get('/api/sessions/with-projects', async (req: Request, res: Response) => {
     try {
       const allProjects = databaseService.getAllProjects();
       const projectsWithSessions = allProjects.map((project: any) => {
-        const sessions = sessionManager.getSessionsForProject(project.id);
-        const folders = databaseService.getFoldersForProject(project.id);
+        // Get sessions from database directly since sessionManager is null
+        const sessions = databaseService.getSessionsForProject ? 
+          databaseService.getSessionsForProject(project.id) : [];
+        const folders = databaseService.getFoldersForProject ? 
+          databaseService.getFoldersForProject(project.id) : [];
         const convertedFolders = folders.map((folder: any) => ({
           id: folder.id,
           name: folder.name,
@@ -77,7 +62,7 @@ export function setupSessionRoutes(app: Express, services: AppServices) {
     }
   });
 
-  // Get archived sessions with projects
+  // Get archived sessions with projects - MUST BE BEFORE :id ROUTE
   app.get('/api/sessions/archived/with-projects', async (req: Request, res: Response) => {
     try {
       const allProjects = databaseService.getAllProjects();
@@ -111,12 +96,18 @@ export function setupSessionRoutes(app: Express, services: AppServices) {
           return res.status(404).json({ success: false, error: 'Project not found' });
         }
       } else {
+        if (!sessionManager) {
+          return res.status(503).json({ success: false, error: 'Session manager not initialized. Please ensure Electron is running.' });
+        }
         targetProject = sessionManager.getActiveProject();
         if (!targetProject) {
           return res.status(400).json({ success: false, error: 'No active project found' });
         }
       }
 
+      if (!sessionManager) {
+        return res.status(503).json({ success: false, error: 'Session manager not initialized. Please ensure Electron is running.' });
+      }
       const sessions = await sessionManager.createSessions(request, targetProject);
       console.log('[API] Created sessions:', sessions.map((s: any) => s.id));
       

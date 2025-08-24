@@ -306,8 +306,8 @@ export const SessionInputWithImages: React.FC<SessionInputWithImagesProps> = mem
     <div className="border-t-2 border-border-primary flex-shrink-0 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
       <div className="bg-surface-secondary">
         {/* Context Bar */}
-        <div className="px-4 py-2 border-b border-border-primary bg-surface-primary">
-          <div className="flex items-center justify-between text-xs">
+        <div className="px-2 sm:px-4 py-2 border-b border-border-primary bg-surface-primary">
+          <div className="flex items-center justify-between text-xs overflow-x-auto scrollbar-hide">
             <div className="flex items-center gap-3">
               {/* Session status indicator */}
               <div className="flex items-center gap-1.5">
@@ -367,7 +367,7 @@ export const SessionInputWithImages: React.FC<SessionInputWithImagesProps> = mem
 
         {/* Command Input Area */}
         <div 
-          className="p-4 bg-surface-primary"
+          className="p-2 sm:p-4 bg-surface-primary"
           data-toolbar-container
           onDrop={handleDrop}
           onDragOver={handleDragOver}
@@ -474,9 +474,9 @@ export const SessionInputWithImages: React.FC<SessionInputWithImagesProps> = mem
           </div>
 
           {/* Unified Action Bar */}
-          <div className="flex items-center justify-between mt-3 gap-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mt-3 gap-2 sm:gap-4">
             {/* Left Section - Tools and Settings */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
               {/* Attach Button */}
               <Pill
                 onClick={() => fileInputRef.current?.click()}
@@ -542,7 +542,7 @@ export const SessionInputWithImages: React.FC<SessionInputWithImagesProps> = mem
             </div>
 
             {/* Right Section - Context Compaction & Continue Button */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
               {/* Context Compaction Button */}
               {handleCompactContext && hasConversationHistory && (
                 <button

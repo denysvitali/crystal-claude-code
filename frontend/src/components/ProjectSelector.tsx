@@ -175,7 +175,7 @@ export default function ProjectSelector({ onProjectChange }: ProjectSelectorProp
         {isOpen && (
           <Card 
             variant="elevated" 
-            className="absolute top-full left-0 mt-1 w-64 z-50"
+            className="absolute top-full left-0 right-0 sm:right-auto mt-1 w-auto sm:w-64 z-50 max-w-full sm:max-w-none"
             padding="none"
           >
             <div className="p-1">

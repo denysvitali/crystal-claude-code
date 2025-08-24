@@ -35,14 +35,20 @@ export function setupProjectRoutes(app: Express, services: AppServices) {
   // Create project
   app.post('/api/projects', async (req: Request, res: Response) => {
     try {
-      const { name, path, systemPrompt, runCommand } = req.body;
+      const { name, path, systemPrompt, runCommand, buildCommand } = req.body;
       
-      const project = databaseService.createProject({
-        name,
-        path,
-        system_prompt: systemPrompt,
-        run_command: runCommand
-      });
+      const project = databaseService.createProject(
+        name || 'New Project',
+        path || process.cwd(),
+        systemPrompt || '',
+        runCommand || '',
+        buildCommand || '',
+        'ignore', // defaultPermissionMode
+        '', // openIdeCommand
+        'disabled', // commitMode
+        '', // commitStructuredPromptTemplate
+        '' // commitCheckpointPrefix
+      );
       
       res.json({ success: true, data: project });
     } catch (error) {

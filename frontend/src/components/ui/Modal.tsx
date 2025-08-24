@@ -67,11 +67,11 @@ export const Modal: React.FC<ModalProps> = ({
   if (!isOpen) return null;
   
   const sizeClasses = {
-    sm: 'max-w-md',
-    md: 'max-w-lg',
-    lg: 'max-w-2xl',
-    xl: 'max-w-4xl',
-    full: 'max-w-full mx-4',
+    sm: 'sm:max-w-md w-full',
+    md: 'sm:max-w-lg w-full',
+    lg: 'sm:max-w-2xl w-full',
+    xl: 'sm:max-w-4xl w-full',
+    full: 'max-w-full w-full',
   };
   
   const handleOverlayClick = (e: React.MouseEvent) => {
@@ -82,7 +82,7 @@ export const Modal: React.FC<ModalProps> = ({
   
   return (
     <div
-      className="fixed inset-0 z-modal-backdrop flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-modal-backdrop flex items-center justify-center p-0 sm:p-4 overflow-y-auto"
       onClick={handleOverlayClick}
     >
       {/* Backdrop */}
@@ -95,7 +95,7 @@ export const Modal: React.FC<ModalProps> = ({
         aria-modal="true"
         tabIndex={-1}
         className={cn(
-          'relative bg-bg-primary rounded-modal shadow-modal w-full max-h-[90vh] overflow-hidden flex flex-col',
+          'relative bg-bg-primary rounded-none sm:rounded-modal shadow-modal h-full sm:h-auto max-h-full sm:max-h-[90vh] overflow-hidden flex flex-col',
           sizeClasses[size],
           'animate-fadeIn',
           className
@@ -134,7 +134,7 @@ export const ModalHeader = React.forwardRef<HTMLDivElement, ModalHeaderProps>(
       <div
         ref={ref}
         className={cn(
-          'flex items-center justify-between px-6 py-4 border-b border-border-primary',
+          'flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-border-primary',
           className
         )}
         {...props}
@@ -171,7 +171,7 @@ export const ModalBody = React.forwardRef<HTMLDivElement, ModalBodyProps>(
       <div
         ref={ref}
         className={cn(
-          'flex-1 overflow-y-auto px-6 py-4',
+          'flex-1 overflow-y-auto px-4 sm:px-6 py-3 sm:py-4',
           className
         )}
         {...props}
@@ -195,7 +195,7 @@ export const ModalFooter = React.forwardRef<HTMLDivElement, ModalFooterProps>(
       <div
         ref={ref}
         className={cn(
-          'px-6 py-4 border-t border-border-primary flex items-center justify-end gap-3',
+          'px-4 sm:px-6 py-3 sm:py-4 border-t border-border-primary flex items-center justify-end gap-2 sm:gap-3 flex-wrap',
           className
         )}
         {...props}

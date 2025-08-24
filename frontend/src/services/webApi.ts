@@ -1,8 +1,9 @@
 import { io, Socket } from 'socket.io-client';
 
 // API configuration
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-const WS_URL = import.meta.env.VITE_WS_URL || 'http://localhost:3001';
+// Use relative path for API so Vite proxy can forward to backend
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+const WS_URL = import.meta.env.VITE_WS_URL || window.location.origin;
 
 export class WebApiService {
   private socket: Socket | null = null;
@@ -84,20 +85,31 @@ export class WebApiService {
   // HTTP API methods
   private async request(endpoint: string, options: RequestInit = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
-    const response = await fetch(url, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
-      ...options,
-    });
+    console.log(`[WebAPI] Request: ${options.method || 'GET'} ${url}`);
+    
+    try {
+      const response = await fetch(url, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...options.headers,
+        },
+        ...options,
+      });
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({ error: 'Request failed' }));
-      throw new Error(errorData.error || `HTTP ${response.status}`);
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: 'Request failed' }));
+        const errorMessage = errorData.error || `HTTP ${response.status}: ${response.statusText}`;
+        console.error(`[WebAPI] Request failed: ${errorMessage}`, { url, status: response.status });
+        throw new Error(errorMessage);
+      }
+
+      const data = await response.json();
+      console.log(`[WebAPI] Response:`, data);
+      return data;
+    } catch (error) {
+      console.error(`[WebAPI] Request error:`, error);
+      throw error;
     }
-
-    return response.json();
   }
 
   // Session management
@@ -114,7 +126,7 @@ export class WebApiService {
   }
 
   async getArchivedSessionsWithProjects() {
-    return this.request('/api/sessions/archived-with-projects');
+    return this.request('/api/sessions/archived/with-projects');
   }
 
   async createSession(request: any) {

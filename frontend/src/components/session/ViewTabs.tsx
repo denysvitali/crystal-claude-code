@@ -104,7 +104,7 @@ export const ViewTabs: React.FC<ViewTabsProps> = ({
   }
 
   return (
-    <div className="flex items-center px-4 bg-surface-secondary" role="tablist">
+    <div className="flex items-center px-2 sm:px-4 bg-surface-secondary overflow-x-auto scrollbar-hide" role="tablist">
       {tabs.map(({ mode, label, icon, count, activity, status }) => (
         <button
           key={mode}
@@ -115,7 +115,7 @@ export const ViewTabs: React.FC<ViewTabsProps> = ({
             setUnreadActivity((prev: any) => ({ ...prev, [mode]: false }));
           }}
           className={cn(
-            "relative flex items-center gap-2 px-4 py-3 text-sm font-medium transition-all",
+            "relative flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium transition-all whitespace-nowrap",
             "border-b-2 hover:text-text-primary",
             viewMode === mode ? [
               "text-text-primary border-interactive",

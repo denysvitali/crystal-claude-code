@@ -104,6 +104,23 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
   isMerging,
   onViewModeChange 
 }) => {
+  // Minimal render to test if the component crashes
+  return (
+    <div className="flex-1 flex flex-col overflow-hidden bg-gray-900">
+      <div className="bg-green-500 text-white p-4 text-lg font-bold">
+        ProjectView is rendering!
+        <br />
+        Project: {projectName} (ID: {projectId})
+      </div>
+      <div className="flex-1 bg-gray-800 p-4">
+        <p className="text-white">If you can see this, the ProjectView component is working.</p>
+      </div>
+    </div>
+  );
+}
+
+/* COMMENTED OUT TO FIND THE CRASH - this was the original component code
+  console.log('[ProjectView] Rendering with:', { projectId, projectName });
   const { theme } = useTheme();
   const [viewMode, setViewMode] = useState<ProjectViewMode>('dashboard');
   const [mainRepoSessionId, setMainRepoSessionId] = useState<string | null>(null);
@@ -415,12 +432,21 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
 
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-bg-primary">
+    <div className="flex-1 flex flex-col overflow-hidden bg-gray-900">
+      {/* Debug Info Box */}
+      <div className="bg-yellow-500 text-black p-3 text-sm">
+        <div>Debug: ProjectView Rendered</div>
+        <div>Project: {projectName} (ID: {projectId})</div>
+        <div>View Mode: {viewMode}</div>
+        <div>Main Repo Session: {mainRepoSessionId || 'None'}</div>
+        <div>Loading: {isLoadingSession ? 'Yes' : 'No'}</div>
+      </div>
+      
       {/* Project Header */}
-      <div className="bg-surface-primary border-b border-border-primary px-4 py-3 flex-shrink-0">
+      <div className="bg-gray-800 border-b border-gray-700 px-4 py-3 flex-shrink-0">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0 relative">
-            <h2 className="font-bold text-xl text-text-primary truncate">
+            <h2 className="font-bold text-xl text-white truncate">
               {projectName}
             </h2>
             
@@ -576,4 +602,4 @@ export const ProjectView: React.FC<ProjectViewProps> = ({
       )}
     </div>
   );
-};
+}; */

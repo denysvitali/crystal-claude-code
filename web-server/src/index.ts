@@ -77,8 +77,8 @@ if (process.env.NODE_ENV === 'production') {
 // API routes
 setupRoutes(app, appServices);
 
-// Socket.IO handlers
-setupSocketHandlers(io, appServices);
+// Socket.IO handlers - disabled for now since sessionManager is null
+// setupSocketHandlers(io, appServices);
 
 // Catch-all handler for frontend routing in production
 if (process.env.NODE_ENV === 'production') {
@@ -100,7 +100,7 @@ httpServer.listen(PORT, () => {
 process.on('SIGINT', () => {
   console.log('🛑 Shutting down Crystal Web Server...');
   httpServer.close(() => {
-    dbService.close();
+    databaseService.close();
     process.exit(0);
   });
 });
@@ -108,7 +108,7 @@ process.on('SIGINT', () => {
 process.on('SIGTERM', () => {
   console.log('🛑 Shutting down Crystal Web Server...');
   httpServer.close(() => {
-    dbService.close();
+    databaseService.close();
     process.exit(0);
   });
 });

@@ -263,8 +263,9 @@ export function CreateSessionDialog({ isOpen, onClose, projectName, projectId }:
         setWorktreeError(null);
         onClose();
       }}
-      size="lg"
+      size="xl"
       closeOnOverlayClick={false}
+      className="w-full"
     >
       <ModalHeader>
         Create New Session{projectName && ` in ${projectName}`}
@@ -274,7 +275,7 @@ export function CreateSessionDialog({ isOpen, onClose, projectName, projectId }:
         <div className="flex-1 overflow-y-auto">
           <form id="create-session-form" onSubmit={handleSubmit}>
             {/* Primary Section - Always Visible */}
-            <div className="p-6 space-y-5">
+            <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
               {/* Prompt Field */}
               <div>
                 <label htmlFor="prompt" className="block text-sm font-medium text-text-secondary mb-2">
@@ -296,7 +297,7 @@ export function CreateSessionDialog({ isOpen, onClose, projectName, projectId }:
                 <label className="block text-sm font-medium text-text-primary mb-2">
                   Model
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <Card
                     variant={formData.model === 'auto' ? 'interactive' : 'bordered'}
                     padding="sm"
@@ -488,7 +489,7 @@ export function CreateSessionDialog({ isOpen, onClose, projectName, projectId }:
             
             {/* Advanced Options - Collapsible */}
             {showAdvanced && (
-              <div className="px-6 pb-6 space-y-4 border-t border-border-primary pt-4">
+              <div className="px-4 sm:px-6 pb-4 sm:pb-6 space-y-4 border-t border-border-primary pt-4">
                 {/* Base Branch */}
                 {branches.length > 0 && (
                   <div>
@@ -602,11 +603,11 @@ export function CreateSessionDialog({ isOpen, onClose, projectName, projectId }:
         </div>
       </ModalBody>
       
-      <ModalFooter className="flex items-center justify-between">
-        <div className="text-xs text-text-tertiary">
+      <ModalFooter className="flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="text-xs text-text-tertiary hidden sm:block">
           <span className="font-medium">Tip:</span> Press {navigator.platform.includes('Mac') ? 'Cmd' : 'Ctrl'}+Enter to create
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-full sm:w-auto">
           <Button
             type="button"
             onClick={() => {

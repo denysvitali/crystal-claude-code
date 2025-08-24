@@ -12,7 +12,8 @@ import { SessionInputWithImages } from './session/SessionInputWithImages';
 import { GitErrorDialog } from './session/GitErrorDialog';
 import { CommitMessageDialog } from './session/CommitMessageDialog';
 import { FileEditor } from './FileEditor';
-import { ProjectView } from './ProjectView';
+// import { ProjectView } from './ProjectView';
+import { ProjectView } from './ProjectViewWorking'; // Using working version without problematic hook
 import { API } from '../utils/api';
 import { RichOutputWithSidebar } from './session/RichOutputWithSidebar';
 import { RichOutputSettings } from './session/RichOutputView';
@@ -152,19 +153,29 @@ export const SessionView = memo(() => {
 
   // Show project view if navigation is set to project
   if (activeView === 'project' && activeProjectId) {
+    console.log('[SessionView] Project view active:', { activeView, activeProjectId, projectData, isProjectLoading });
+    
     if (isProjectLoading || !projectData) {
       return (
-        <div className="flex-1 flex flex-col overflow-hidden bg-surface-secondary p-6">
+        <div className="flex-1 flex flex-col overflow-hidden bg-gray-800 p-6">
+          <div className="bg-red-500 text-white p-4 mb-4 rounded">
+            <div>Debug: Project Loading State</div>
+            <div>activeView: {activeView}</div>
+            <div>activeProjectId: {activeProjectId}</div>
+            <div>isProjectLoading: {isProjectLoading ? 'true' : 'false'}</div>
+            <div>projectData: {projectData ? 'exists' : 'null'}</div>
+          </div>
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-interactive mx-auto mb-4"></div>
-              <p className="text-text-secondary">Loading project...</p>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
+              <p className="text-gray-300">Loading project...</p>
             </div>
           </div>
         </div>
       );
     }
 
+    console.log('[SessionView] Rendering ProjectView for:', projectData.name);
     return (
       <ProjectView
         projectId={activeProjectId}
