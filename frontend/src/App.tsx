@@ -39,6 +39,7 @@ function App() {
   const [hasCheckedWelcome, setHasCheckedWelcome] = useState(false);
   const [isPromptHistoryOpen, setIsPromptHistoryOpen] = useState(false);
   const [isTokenTestOpen, setIsTokenTestOpen] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const { currentError, clearError } = useErrorStore();
   const { sessions, isLoaded } = useSessionStore();
   const { fetchConfig } = useConfigStore();
@@ -110,11 +111,28 @@ function App() {
         e.preventDefault();
         setIsPromptHistoryOpen(true);
       }
+      // Escape key to close mobile sidebar
+      if (e.key === 'Escape' && isMobileSidebarOpen) {
+        e.preventDefault();
+        setIsMobileSidebarOpen(false);
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isMobileSidebarOpen]);
+
+  // Close mobile sidebar when screen size changes to desktop
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024 && isMobileSidebarOpen) {
+        setIsMobileSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isMobileSidebarOpen]);
 
   useEffect(() => {
     // Show welcome screen and Discord popup intelligently based on user state
@@ -320,14 +338,48 @@ function App() {
           style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
         >
         </div>
-        <Sidebar 
-          onHelpClick={() => setIsHelpOpen(true)}
-          onAboutClick={() => setIsAboutOpen(true)}
-          onPromptHistoryClick={() => setIsPromptHistoryOpen(true)}
-          width={sidebarWidth}
-          onResize={startResize}
-        />
-        <SessionView />
+
+        {/* Mobile menu button - only show when sidebar is closed */}
+        {!isMobileSidebarOpen && (
+          <button
+            onClick={() => setIsMobileSidebarOpen(true)}
+            className="fixed top-10 left-4 z-50 lg:hidden bg-surface-primary border border-border-primary rounded-lg p-2 text-text-primary hover:bg-surface-hover transition-colors shadow-lg"
+            aria-label="Open sidebar"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        )}
+
+        {/* Mobile sidebar overlay */}
+        {isMobileSidebarOpen && (
+          <div 
+            className="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden"
+            onClick={() => setIsMobileSidebarOpen(false)}
+          />
+        )}
+
+        {/* Sidebar */}
+        <div className={`
+          lg:relative lg:flex-shrink-0
+          ${isMobileSidebarOpen ? 'fixed inset-y-0 left-0 z-50 w-full' : 'hidden lg:block'}
+        `}>
+          <Sidebar 
+            onHelpClick={() => setIsHelpOpen(true)}
+            onAboutClick={() => setIsAboutOpen(true)}
+            onPromptHistoryClick={() => setIsPromptHistoryOpen(true)}
+            width={isMobileSidebarOpen ? window.innerWidth : sidebarWidth}
+            onResize={startResize}
+            isMobile={isMobileSidebarOpen}
+            onCloseMobile={() => setIsMobileSidebarOpen(false)}
+          />
+        </div>
+
+        {/* Main content area */}
+        <div className="flex-1 lg:flex lg:flex-col min-w-0">
+          <SessionView />
+        </div>
         <Help isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
         <Welcome isOpen={isWelcomeOpen} onClose={() => setIsWelcomeOpen(false)} />
         <AboutDialog isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />

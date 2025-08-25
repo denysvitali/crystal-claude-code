@@ -12,9 +12,11 @@ interface SidebarProps {
   onPromptHistoryClick: () => void;
   width: number;
   onResize: (e: React.MouseEvent) => void;
+  isMobile?: boolean;
+  onCloseMobile?: () => void;
 }
 
-export function Sidebar({ onHelpClick, onAboutClick, onPromptHistoryClick, width, onResize }: SidebarProps) {
+export function Sidebar({ onHelpClick, onAboutClick, onPromptHistoryClick, width, onResize, isMobile, onCloseMobile }: SidebarProps) {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [showStatusGuide, setShowStatusGuide] = useState(false);
   const [version, setVersion] = useState<string>('');
@@ -58,32 +60,47 @@ export function Sidebar({ onHelpClick, onAboutClick, onPromptHistoryClick, width
       <div 
         data-testid="sidebar" 
         className="bg-surface-primary text-text-primary h-full flex flex-col pt-4 relative flex-shrink-0 border-r border-border-primary"
-        style={{ width: `${width}px` }}
+        style={{ width: isMobile ? '100%' : `${width}px` }}
       >
-        {/* Resize handle */}
-        <div
-          className="absolute top-0 right-0 w-1 h-full cursor-col-resize group z-10"
-          onMouseDown={onResize}
-        >
-          {/* Visual indicator */}
-          <div className="absolute inset-0 bg-border-secondary group-hover:bg-interactive transition-colors" />
-          {/* Larger grab area */}
-          <div className="absolute -left-2 -right-2 top-0 bottom-0" />
-          {/* Drag indicator dots */}
-          <div className="absolute top-1/2 -translate-y-1/2 right-0 transform translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <div className="flex flex-col gap-1">
-              <div className="w-1 h-1 bg-interactive rounded-full" />
-              <div className="w-1 h-1 bg-interactive rounded-full" />
-              <div className="w-1 h-1 bg-interactive rounded-full" />
+        {/* Resize handle - hide on mobile */}
+        {!isMobile && (
+          <div
+            className="absolute top-0 right-0 w-1 h-full cursor-col-resize group z-10"
+            onMouseDown={onResize}
+          >
+            {/* Visual indicator */}
+            <div className="absolute inset-0 bg-border-secondary group-hover:bg-interactive transition-colors" />
+            {/* Larger grab area */}
+            <div className="absolute -left-2 -right-2 top-0 bottom-0" />
+            {/* Drag indicator dots */}
+            <div className="absolute top-1/2 -translate-y-1/2 right-0 transform translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex flex-col gap-1">
+                <div className="w-1 h-1 bg-interactive rounded-full" />
+                <div className="w-1 h-1 bg-interactive rounded-full" />
+                <div className="w-1 h-1 bg-interactive rounded-full" />
+              </div>
             </div>
           </div>
-        </div>
+        )}
         <div className="p-4 border-b border-border-primary flex items-center justify-between overflow-hidden">
           <div className="flex items-center space-x-2 min-w-0">
             <img src={crystalLogo} alt="Crystal" className="h-6 w-6 flex-shrink-0" />
             <h1 className="text-xl font-bold truncate">Crystal</h1>
           </div>
           <div className="flex items-center space-x-2 flex-shrink-0">
+            {/* Mobile close button */}
+            {isMobile && onCloseMobile && (
+              <IconButton
+                onClick={onCloseMobile}
+                aria-label="Close sidebar"
+                size="md"
+                icon={
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                }
+              />
+            )}
             <IconButton
               onClick={onHelpClick}
               aria-label="Help"
